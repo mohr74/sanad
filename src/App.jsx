@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 import './App.css'
 
+const logoUrl = `${import.meta.env.BASE_URL}sanad-logo.jpg`
+
 const crisis = {
   title: 'محتاج مساعدة عاجلة؟',
   text: 'إذا كنت في خطر مباشر أو تراودك أفكار بإيذاء نفسك، لا تبقَ وحدك. تواصل فورًا مع شخص تثق به واطلب منه أن يبقى بجانبك، واتصل بالطوارئ أو بالخط الساخن للصحة النفسية 16328.',
@@ -87,7 +89,7 @@ function App() {
     <div className="app">
       <header>
         <div className="brand">
-          <span className="brand-mark" aria-hidden="true"><img src="/sanad-logo.jpg" alt="" /></span>
+          <span className="brand-mark" aria-hidden="true"><img src={logoUrl} alt="" /></span>
           <span className="brand-copy"><strong>Sanad AI</strong><small>سند · القرآن والسنة</small></span>
         </div>
         <nav className="top-actions" aria-label="روابط سريعة">
@@ -99,7 +101,7 @@ function App() {
         <div className={`conversation ${messages.length ? 'has-messages' : 'is-empty'}`}>
           {messages.length === 0 ? (
             <section className="welcome">
-              <span className="welcome-mark" aria-hidden="true"><img src="/sanad-logo.jpg" alt="" /></span>
+              <span className="welcome-mark" aria-hidden="true"><img src={logoUrl} alt="" /></span>
               <p className="eyebrow">أهلًا بك في</p>
               <h1>Sanad AI</h1>
               <p className="welcome-copy">مساحة هادئة للسؤال والتأمل، تستند إلى آيات القرآن الكريم والأحاديث المتفق عليها.</p>

@@ -86,9 +86,9 @@ self.onmessage = async (event) => {
   try {
     if (event.data.type === 'init') {
       const [manifest, quran, hadiths] = await Promise.all([
-        fetch('/data/manifest.json').then((response) => response.json()),
-        fetch('/data/quran.json').then((response) => response.json()),
-        fetch('/data/hadiths.json').then((response) => response.json()),
+        fetch(`${import.meta.env.BASE_URL}data/manifest.json`).then((response) => response.json()),
+        fetch(`${import.meta.env.BASE_URL}data/quran.json`).then((response) => response.json()),
+        fetch(`${import.meta.env.BASE_URL}data/hadiths.json`).then((response) => response.json()),
       ])
       const surahNames = new Map(quran.surahs.map((surah) => [surah.number, arabicSurahNames[surah.number - 1] || surah.name]))
       corpus = [
