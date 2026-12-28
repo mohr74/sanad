@@ -9,7 +9,6 @@ const redirectUrl = `${window.location.origin}${window.location.pathname}`
 const strings = {
   ar: {
     newChat: 'محادثة جديدة',
-    urgent: 'محتاج مساعدة عاجلة؟',
     welcome: 'أهلًا بك في',
     copy: 'مساحة هادئة للسؤال والتأمل، تستند إلى آيات القرآن الكريم والأحاديث المتفق عليها.',
     prompt1: 'السكينة وقت الضيق',
@@ -62,7 +61,6 @@ const strings = {
   },
   en: {
     newChat: 'New chat',
-    urgent: 'Need urgent help?',
     welcome: 'Welcome to',
     copy: 'A calm space for questions and reflection, based on Quranic verses and agreed-upon hadith.',
     prompt1: 'Peace in times of distress',
@@ -128,30 +126,13 @@ const promptQueries = {
   },
 }
 
-const crisis = {
-  titleAr: 'محتاج مساعدة عاجلة؟',
-  titleEn: 'Need urgent help?',
-  textAr: 'إذا كنت في خطر مباشر أو تراودك أفكار بإيذاء نفسك، لا تبقَ وحدك. تواصل فورًا مع شخص تثق به واطلب منه أن يبقى بجانبك، واتصل بالطوارئ أو بالخط الساخن للصحة النفسية 16328.',
-  textEn: 'If you are in immediate danger or thinking about hurting yourself, do not stay alone. Contact someone you trust and ask them to stay with you. Contact emergency services or Egypt mental health hotline 16328.',
-}
-
-const comfortExclusions = ['العذاب', 'الخلود', 'النار', 'العقوبة', 'المشركين', 'الكفار']
-
-function isCrisis(text) {
-  return /(انتحار|أقتل نفسي|أؤذي نفسي|عايز أموت|عايز اموت|عايز أنهي حياتي|مش عايز أكمل|مش قادر أكمل|لا أريد الحياة|suicide|hurt myself|kill myself)/iu.test(text)
-}
-
 function isRuling(text) {
   return /(حلال|حرام|حكم|واجب|سنة|مباح|يجوز|لا يجوز|هل.*صلاة|هل.*صيام|ruling|halal|haram)/iu.test(text)
 }
 
 function buildAnswer(results, query, lang) {
-  const crisisMode = isCrisis(query)
-  const filtered = crisisMode
-    ? results.filter((item) => !comfortExclusions.some((word) => `${item.text} ${item.tafsir || ''}`.includes(word)))
-    : results
-  const cards = filtered.slice(0, 3)
-  if (!cards.length && !crisisMode) {
+  const cards = results.slice(0, 3)
+  if (!cards.length) {
     return {
       role: 'assistant',
       cards: [],
@@ -160,11 +141,9 @@ function buildAnswer(results, query, lang) {
         : 'No clearly related text was found in the available sources. Try different wording or keywords.',
     }
   }
-  const text = crisisMode
-    ? (lang === 'ar' ? crisis.textAr : crisis.textEn)
-    : isRuling(query)
-      ? (lang === 'ar' ? 'هذه النصوص للتذكرة وليست فتوى. اسأل دار الإفتاء عن الحكم في حالتك.' : 'These texts are for remembrance, not a fatwa. Ask a qualified scholar about your case.')
-      : (lang === 'ar' ? 'إليك النصوص الأقرب إلى سؤالك من القرآن الكريم والأحاديث المتفق عليها.' : 'Here are the closest texts from the Quran and agreed-upon hadith.')
+  const text = isRuling(query)
+    ? (lang === 'ar' ? 'هذه النصوص للتذكرة وليست فتوى. اسأل دار الإفتاء عن الحكم في حالتك.' : 'These texts are for remembrance, not a fatwa. Ask a qualified scholar about your case.')
+    : (lang === 'ar' ? 'إليك النصوص الأقرب إلى سؤالك من القرآن الكريم والأحاديث المتفق عليها.' : 'Here are the closest texts from the Quran and agreed-upon hadith.')
   return { role: 'assistant', cards, text }
 }
 
@@ -815,10 +794,6 @@ function App() {
             ) : (
               <button className="account-button" type="button" onClick={() => openAuth('login')} title={t.login}>{t.signIn}</button>
             )}
-            <a className="urgent" href="#urgent" title={t.urgent} aria-label={t.urgent}>
-              <span aria-hidden="true">!</span>
-              <span className="urgent-text">{t.urgent}</span>
-            </a>
           </nav>
         </header>
 
@@ -871,10 +846,6 @@ function App() {
                 ))}
               </section>
             )}
-            <aside id="urgent" className="urgent-panel">
-              <strong>{language === 'ar' ? crisis.titleAr : crisis.titleEn}</strong>
-              <p>{language === 'ar' ? crisis.textAr : crisis.textEn}</p>
-            </aside>
           </div>
         </main>
 

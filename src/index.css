@@ -10,8 +10,6 @@
   --accent: #93b79c;
   --accent-strong: #365844;
   --user-bubble: #294936;
-  --warning: #3a3325;
-  --warning-border: #5d5038;
   --error: #e6b0a8;
   --ok: #9fd0ad;
   color: var(--text);
@@ -32,8 +30,6 @@
   --accent: #3f6048;
   --accent-strong: #344c38;
   --user-bubble: #344c38;
-  --warning: #f6f1e8;
-  --warning-border: #e9ddc9;
   --error: #a63a2f;
   --ok: #2f6b45;
 }

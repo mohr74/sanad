@@ -209,8 +209,7 @@ header {
   text-overflow: ellipsis;
 }
 .top-actions { display: flex; align-items: center; gap: 8px; flex: none; }
-.top-actions button,
-.urgent {
+.top-actions button {
   height: 36px;
   border: 1px solid var(--border);
   color: var(--text);
@@ -219,35 +218,13 @@ header {
   cursor: pointer;
   transition: border-color .15s ease, background .15s ease;
 }
-.top-actions button:hover,
-.urgent:hover { border-color: var(--accent); }
+.top-actions button:hover { border-color: var(--accent); }
 .top-actions button { min-width: 36px; padding: 0 9px; }
 .history-toggle { display: none; place-items: center; padding: 0; }
 .icon-button,
 .language-button { padding: 0 9px; line-height: 1; }
 .language-button { font-weight: 600; font-size: 13px; }
 .account-button { padding: 0 12px; font-size: 12px; white-space: nowrap; }
-.urgent {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 0 11px;
-  text-decoration: none;
-  font-size: 12px;
-  white-space: nowrap;
-}
-.urgent > span:first-child {
-  display: inline-grid;
-  place-items: center;
-  width: 18px;
-  height: 18px;
-  background: #78542e;
-  color: #fff;
-  border-radius: 50%;
-  font-size: 11px;
-  font-weight: 700;
-}
-
 main {
   min-height: 0;
   overflow-y: auto;
@@ -346,18 +323,6 @@ blockquote { margin: 0; font-size: 19px; line-height: 2; color: var(--text); ove
   text-decoration: underline;
   text-underline-offset: 3px;
 }
-
-/* ---------- Urgent panel ---------- */
-.urgent-panel {
-  margin: 18px 0 16px;
-  background: var(--warning);
-  border: 1px solid var(--warning-border);
-  border-radius: 12px;
-  padding: 12px 15px;
-}
-.conversation.is-empty .urgent-panel { margin-top: 4px; }
-.urgent-panel strong { font-size: 13px; }
-.urgent-panel p { margin: 4px 0 0; line-height: 1.8; font-size: 12px; color: var(--muted); }
 
 /* ---------- Composer footer ---------- */
 footer {
@@ -557,8 +522,6 @@ footer input:disabled { opacity: .55; cursor: not-allowed; }
   .history-close { display: inline-grid; }
   .history-toggle { display: inline-grid; }
   .history-delete { opacity: .75; }
-  .urgent-text { display: none; }
-  .urgent { padding: 0 10px; gap: 0; }
 }
 
 @media (max-width: 640px) {
@@ -569,8 +532,7 @@ footer input:disabled { opacity: .55; cursor: not-allowed; }
   .brand-copy strong { font-size: 14px; }
   .brand-copy small { font-size: 10px; }
   .top-actions { gap: 5px; }
-  .top-actions button,
-  .urgent { height: 34px; min-width: 34px; padding: 0 8px; }
+  .top-actions button { height: 34px; min-width: 34px; padding: 0 8px; }
   .account-button { padding: 0 9px; max-width: 96px; overflow: hidden; text-overflow: ellipsis; }
   .welcome-mark { width: 82px; height: 82px; border-radius: 24px; }
   .welcome-mark img { width: 330px; height: 330px; }
@@ -589,8 +551,7 @@ footer input:disabled { opacity: .55; cursor: not-allowed; }
 @media (max-width: 460px) {
   .brand-copy small { display: none; }
   .top-actions { gap: 4px; }
-  .top-actions button,
-  .urgent { height: 32px; min-width: 32px; padding: 0 7px; }
+  .top-actions button { height: 32px; min-width: 32px; padding: 0 7px; }
   .account-button { max-width: 76px; font-size: 11px; padding: 0 8px; }
   .welcome { padding: 0; }
   .welcome h1 { font-size: 27px; }
@@ -598,7 +559,6 @@ footer input:disabled { opacity: .55; cursor: not-allowed; }
   .welcome-mark img { width: 290px; height: 290px; }
   .suggestions { gap: 7px; }
   .suggestions button { padding: 7px 11px; font-size: 11px; }
-  .urgent-panel { padding: 10px 12px; }
   footer button span:first-child { display: none; }
   footer button { padding: 0 12px; }
   .source-card { padding: 13px; }
