@@ -3,7 +3,7 @@
 
 [فتح الموقع](https://mohr74.github.io/sanad/)
 
-## التشغيل المحلي
+## لا يوجد تحديثات ستحدث لهذا
 
 ```bash
 npm install
