@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { supabase } from './supabase'
 import './App.css'
 
@@ -23,6 +23,10 @@ const strings = {
     logout: 'تسجيل الخروج',
     email: 'البريد الإلكتروني',
     password: 'كلمة المرور',
+    savedFailure: 'تعذّر حفظ المحادثة. راجع إعداد جدول المحادثات في Supabase.',
+    historyFailure: 'تعذّر تحميل سجل المحادثات.',
+    saved: 'تم حفظ المحادثة',
+    saveInAccount: 'تُحفظ محادثاتك في حسابك، ولا يطّلع عليها سواك.',
     signIn: 'دخول',
     signUp: 'إنشاء حساب',
     noAccount: 'ليس لديك حساب؟ إنشاء حساب',
@@ -52,6 +56,10 @@ const strings = {
     logout: 'Sign out',
     email: 'Email',
     password: 'Password',
+    savedFailure: 'Could not save this chat. Check the Supabase conversations table setup.',
+    historyFailure: 'Could not load chat history.',
+    saved: 'Chat saved',
+    saveInAccount: 'Your chats are saved to your account and are private to you.',
     signIn: 'Sign in',
     signUp: 'Create account',
     noAccount: 'No account? Create one',
@@ -103,8 +111,51 @@ function App() {
   const [historyOpen, setHistoryOpen] = useState(false)
   const workerRef = useRef(null)
   const activeConversationRef = useRef(null)
+  const messagesRef = useRef([])
+  const saveQueueRef = useRef(Promise.resolve())
   const userRef = useRef(null)
   const t = strings[language]
+
+  const updateMessages = useCallback((nextMessages) => {
+    messagesRef.current = nextMessages
+    setMessages(nextMessages)
+  }, [])
+
+  const loadConversations = useCallback(async (userId) => {
+    const { data, error } = await supabase
+      .from('conversations')
+      .select('*')
+      .eq('user_id', userId)
+      .order('updated_at', { ascending: false })
+      .limit(30)
+    if (error) {
+      setStatus(`${t.historyFailure} ${error.message}`)
+      return
+    }
+    setConversations(data || [])
+  }, [t.historyFailure])
+
+  const persistConversation = useCallback((nextMessages) => {
+    const currentUser = userRef.current
+    if (!currentUser || !nextMessages.length) return
+    const conversationId = activeConversationRef.current || crypto.randomUUID()
+    if (!activeConversationRef.current) {
+      activeConversationRef.current = conversationId
+      setActiveConversationId(conversationId)
+    }
+    saveQueueRef.current = saveQueueRef.current.then(async () => {
+      const titleMessage = nextMessages.find((message) => message.role === 'user')
+      const title = titleMessage?.text?.slice(0, 80) || 'محادثة جديدة'
+      const payload = { user_id: currentUser.id, title, messages: nextMessages, updated_at: new Date().toISOString() }
+      const { error } = await supabase.from('conversations').upsert({ id: conversationId, ...payload })
+      if (error) throw error
+      if (activeConversationRef.current === conversationId) {
+        setStatus(t.saved)
+        await loadConversations(currentUser.id)
+      }
+    }).catch((error) => setStatus(`${t.savedFailure} ${error.message || ''}`))
+    return saveQueueRef.current
+  }, [loadConversations, t.saved, t.savedFailure])
 
   useEffect(() => {
     document.documentElement.dataset.theme = theme
@@ -115,77 +166,46 @@ function App() {
   }, [theme, language])
 
   useEffect(() => {
+    let active = true
     supabase.auth.getSession().then(({ data }) => {
-      setUser(data.session?.user || null)
-      userRef.current = data.session?.user || null
+      if (!active) return
+      const currentUser = data.session?.user || null
+      setUser(currentUser)
+      userRef.current = currentUser
+      if (currentUser) void loadConversations(currentUser.id)
     })
     const { data: listener } = supabase.auth.onAuthStateChange((_event, session) => {
-      setUser(session?.user || null)
-      userRef.current = session?.user || null
+      const currentUser = session?.user || null
+      setUser(currentUser)
+      userRef.current = currentUser
+      if (currentUser) void loadConversations(currentUser.id)
+      else setConversations([])
     })
-    return () => listener.subscription.unsubscribe()
-  }, [])
-
-  useEffect(() => {
-    if (!user) {
-      setConversations([])
-      return
+    return () => {
+      active = false
+      listener.subscription.unsubscribe()
     }
-    loadConversations(user.id)
-  }, [user])
+  }, [loadConversations])
 
   useEffect(() => {
-    setStatus(t.setup)
     const worker = new Worker(new URL('./workers/search.worker.js', import.meta.url), { type: 'module' })
     workerRef.current = worker
     worker.onmessage = (event) => {
       if (event.data.type === 'status') setStatus(event.data.text)
       if (event.data.type === 'ready') {
         setReady(true)
-        setStatus(t.ready)
+        setStatus(language === 'ar' ? strings.ar.ready : strings.en.ready)
       }
       if (event.data.type === 'results') {
-        setMessages((old) => {
-          const next = [...old, buildAnswer(event.data.results, event.data.query, language)]
-          persistConversation(next)
-          return next
-        })
+        const next = [...messagesRef.current, buildAnswer(event.data.results, event.data.query, language)]
+        updateMessages(next)
+        persistConversation(next)
       }
       if (event.data.type === 'error') setStatus(language === 'ar' ? `تعذّر إعداد البحث: ${event.data.message}` : `Search setup failed: ${event.data.message}`)
     }
     worker.postMessage({ type: 'init' })
     return () => worker.terminate()
-  }, [language])
-
-  async function loadConversations(userId) {
-    const { data, error } = await supabase
-      .from('conversations')
-      .select('*')
-      .eq('user_id', userId)
-      .order('updated_at', { ascending: false })
-      .limit(30)
-    if (!error) setConversations(data || [])
-  }
-
-  async function persistConversation(nextMessages) {
-    const currentUser = userRef.current
-    if (!currentUser || !nextMessages.length) return
-    const titleMessage = nextMessages.find((message) => message.role === 'user')
-    const title = titleMessage?.text?.slice(0, 80) || 'محادثة جديدة'
-    const payload = { user_id: currentUser.id, title, messages: nextMessages, updated_at: new Date().toISOString() }
-    let conversationId = activeConversationRef.current
-    if (conversationId) {
-      await supabase.from('conversations').update(payload).eq('id', conversationId).eq('user_id', currentUser.id)
-    } else {
-      const { data, error } = await supabase.from('conversations').insert(payload).select('*').single()
-      if (!error && data) {
-        conversationId = data.id
-        activeConversationRef.current = data.id
-        setActiveConversationId(data.id)
-      }
-    }
-    if (conversationId) loadConversations(currentUser.id)
-  }
+  }, [language, persistConversation, updateMessages])
 
   function buildAnswer(results, query, lang) {
     const crisisMode = isCrisis(query)
@@ -208,14 +228,16 @@ function App() {
     event.preventDefault()
     const query = input.trim()
     if (!query || !ready) return
-    setMessages((old) => [...old, { role: 'user', text: query }])
+    const nextMessages = [...messagesRef.current, { role: 'user', text: query }]
+    updateMessages(nextMessages)
+    persistConversation(nextMessages)
     setInput('')
     setStatus(t.searching)
     workerRef.current.postMessage({ type: 'search', query })
   }
 
   const startNewChat = () => {
-    setMessages([])
+    updateMessages([])
     setInput('')
     setActiveConversationId(null)
     activeConversationRef.current = null
@@ -223,7 +245,7 @@ function App() {
   }
 
   const openConversation = (conversation) => {
-    setMessages(Array.isArray(conversation.messages) ? conversation.messages : [])
+    updateMessages(Array.isArray(conversation.messages) ? conversation.messages : [])
     setActiveConversationId(conversation.id)
     activeConversationRef.current = conversation.id
     setHistoryOpen(false)
@@ -238,7 +260,7 @@ function App() {
       : supabase.auth.signUp({
           email,
           password,
-          options: { emailRedirectTo: `${window.location.origin}${import.meta.env.BASE_URL}app.html` },
+          options: { emailRedirectTo: `${window.location.origin}${import.meta.env.BASE_URL}` },
         })
     const { error } = await action
     setAuthBusy(false)
@@ -255,6 +277,7 @@ function App() {
     await supabase.auth.signOut()
     setUser(null)
     userRef.current = null
+    setConversations([])
     startNewChat()
   }
 
@@ -383,6 +406,7 @@ function App() {
             <button className="modal-close" type="button" onClick={() => setAuthOpen(false)}>×</button>
             <h2>{authMode === 'login' ? t.login : t.signUp}</h2>
             <p>{t.authRequired}</p>
+            <p className="account-privacy">{t.saveInAccount}</p>
             <form onSubmit={handleAuth}>
               <label>{t.email}<input type="email" value={email} onChange={(event) => setEmail(event.target.value)} required /></label>
               <label>{t.password}<input type="password" value={password} onChange={(event) => setPassword(event.target.value)} minLength={6} required /></label>

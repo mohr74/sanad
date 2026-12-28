@@ -7,6 +7,9 @@ create table if not exists public.conversations (
   updated_at timestamptz not null default now()
 );
 
+create index if not exists conversations_user_updated_idx
+on public.conversations (user_id, updated_at desc);
+
 alter table public.conversations enable row level security;
 
 create policy "Users can read own conversations"
