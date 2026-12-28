@@ -11,7 +11,10 @@
       const target = ['localhost', '127.0.0.1'].includes(window.location.hostname)
         ? './app.html'
         : './dist/app.html'
-      window.location.replace(new URL(target, window.location.href))
+      const next = new URL(target, window.location.href)
+      next.search = window.location.search
+      next.hash = window.location.hash
+      window.location.replace(next)
     </script>
   </body>
 </html>
