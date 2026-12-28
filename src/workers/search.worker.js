@@ -43,7 +43,7 @@ async function embed(extractor, texts) {
     for (let j = 0; j < batch.length; j += 1) {
       vectors.push(Array.from(output[j].data))
     }
-    postMessage({ type: 'status', text: `بناء الفهرس: ${Math.min(i + 16, texts.length)} من ${texts.length}` })
+    postMessage({ type: 'status', text: `إعداد فهرس البحث: ${Math.min(i + 16, texts.length)} من ${texts.length}` })
   }
   return vectors
 }
@@ -111,7 +111,7 @@ self.onmessage = async (event) => {
         })),
       ]
 
-      postMessage({ type: 'status', text: 'تحميل نموذج البحث...' })
+      postMessage({ type: 'status', text: 'جارٍ تحميل نموذج البحث...' })
       try {
         extractor = await pipeline('feature-extraction', 'Xenova/multilingual-e5-small')
         const db = await openDb()
@@ -119,15 +119,15 @@ self.onmessage = async (event) => {
         const cached = await dbGet(db, cacheKey)
         if (cached && cached.length === corpus.length) {
           vectors = cached
-          postMessage({ type: 'status', text: 'تم تحميل الفهرس المحفوظ' })
+          postMessage({ type: 'status', text: 'تم تحميل فهرس البحث المحفوظ' })
         } else {
           vectors = await embed(extractor, corpus.map((item) => item.searchText))
           await dbPut(db, cacheKey, vectors)
-          postMessage({ type: 'status', text: 'تم حفظ الفهرس' })
+          postMessage({ type: 'status', text: 'تم حفظ فهرس البحث' })
         }
       } catch (modelError) {
         fallbackOnly = true
-        postMessage({ type: 'status', text: 'وضع بحث نصي جاهز' })
+        postMessage({ type: 'status', text: 'البحث النصي جاهز' })
         console.warn(modelError)
       }
       postMessage({ type: 'ready' })
@@ -151,7 +151,7 @@ self.onmessage = async (event) => {
           .slice(0, 12)
           .map(({ item }) => item)
       }
-      postMessage({ type: 'status', text: 'تم البحث' })
+      postMessage({ type: 'status', text: 'اكتمل البحث' })
       postMessage({ type: 'results', query: event.data.query, results: ranked })
     }
   } catch (error) {

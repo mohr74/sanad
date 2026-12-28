@@ -3,7 +3,7 @@ import './App.css'
 
 const crisis = {
   title: 'محتاج مساعدة عاجلة؟',
-  text: 'إذا كنت في خطر مباشر أو تفكر تؤذي نفسك، اتصل بشخص قريب منك واطلب منه البقاء معاك. اتصل بالطوارئ أو الخط الساخن الوطني للصحة النفسية 16328.',
+  text: 'إذا كنت في خطر مباشر أو تراودك أفكار بإيذاء نفسك، لا تبقَ وحدك. تواصل فورًا مع شخص تثق به واطلب منه أن يبقى بجانبك، واتصل بالطوارئ أو بالخط الساخن للصحة النفسية 16328.',
 }
 
 const comfortExclusions = [
@@ -26,7 +26,7 @@ function isRuling(text) {
 function App() {
   const [messages, setMessages] = useState([])
   const [input, setInput] = useState('')
-  const [status, setStatus] = useState('تحميل فهرس البحث...')
+  const [status, setStatus] = useState('جارٍ إعداد البحث...')
   const [ready, setReady] = useState(false)
   const workerRef = useRef(null)
 
@@ -42,7 +42,7 @@ function App() {
       if (event.data.type === 'results') {
         setMessages((old) => [...old, buildAnswer(event.data.results, event.data.query)])
       }
-      if (event.data.type === 'error') setStatus(`تعذر تجهيز البحث: ${event.data.message}`)
+      if (event.data.type === 'error') setStatus(`تعذّر إعداد البحث: ${event.data.message}`)
     }
     worker.postMessage({ type: 'init' })
     return () => worker.terminate()
@@ -54,12 +54,12 @@ function App() {
       ? results.filter((item) => !comfortExclusions.some((word) => `${item.text} ${item.tafsir || ''}`.includes(word)))
       : results
     const cards = filtered.slice(0, 3)
-    if (!cards.length) return { role: 'assistant', cards: [], text: 'لا يوجد نص مرتبط بهذا السؤال في البيانات المتاحة.' }
+    if (!cards.length) return { role: 'assistant', cards: [], text: 'لم أعثر على نص مرتبط بوضوح بسؤالك ضمن المصادر المتاحة.' }
     const text = crisisMode
       ? crisis.text
       : isRuling(query)
-        ? 'هذا نص للتذكرة وليس فتوى، وللحكم في حالتك اسأل دار الإفتاء.'
-        : 'نصوص من المصحف والأحاديث المتفق عليها فقط.'
+        ? 'هذه النصوص للتذكرة وليست فتوى. اسأل دار الإفتاء عن الحكم في حالتك.'
+        : 'إليك النصوص الأقرب إلى سؤالك من القرآن الكريم والأحاديث المتفق عليها.'
     return { role: 'assistant', cards, text }
   }
 
@@ -100,13 +100,13 @@ function App() {
           {messages.length === 0 ? (
             <section className="welcome">
               <span className="welcome-mark" aria-hidden="true"><img src="/sanad-logo.jpg" alt="" /></span>
-              <p className="eyebrow">مَرحبًا بك في</p>
+              <p className="eyebrow">أهلًا بك في</p>
               <h1>Sanad AI</h1>
-              <p className="welcome-copy">مساحة هادئة للتأمل والسؤال، بإجابات تستند إلى القرآن الكريم والأحاديث المتفق عليها.</p>
+              <p className="welcome-copy">مساحة هادئة للسؤال والتأمل، تستند إلى آيات القرآن الكريم والأحاديث المتفق عليها.</p>
               <div className="suggestions" aria-label="أمثلة لأسئلة">
-                <button type="button" onClick={() => selectPrompt('محتاج أواسي نفسي وقت الضيق')}>أبحث عن السكينة وقت الضيق</button>
-                <button type="button" onClick={() => selectPrompt('ما الآيات عن الصبر؟')}>آيات عن الصبر</button>
-                <button type="button" onClick={() => selectPrompt('عايز أفهم معنى آية')}>أفهم معنى آية</button>
+                <button type="button" onClick={() => selectPrompt('أبحث عن آيات وأحاديث عن السكينة وقت الضيق')}>السكينة وقت الضيق</button>
+                <button type="button" onClick={() => selectPrompt('ما الآيات والأحاديث عن الصبر؟')}>آيات وأحاديث عن الصبر</button>
+                <button type="button" onClick={() => selectPrompt('أريد فهم معنى آية')}>فهم معنى آية</button>
               </div>
             </section>
           ) : (
@@ -157,7 +157,7 @@ function App() {
             <span>إرسال</span><span aria-hidden="true">↑</span>
           </button>
         </form>
-        <p className="disclaimer">Sanad AI قد يخطئ. للتذكرة فقط، وليس بديلًا عن شيخ أو طبيب.</p>
+        <p className="disclaimer">Sanad AI أداة للاستذكار، وليست فتوى أو بديلًا عن سؤال عالم أو طبيب.</p>
       </footer>
     </div>
   )
