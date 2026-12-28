@@ -282,6 +282,7 @@ function App() {
   const saveQueueRef = useRef(Promise.resolve())
   const userRef = useRef(null)
   const cloudStateRef = useRef('unknown')
+  const ownerRef = useRef(null)
   const requestIdRef = useRef(0)
   const languageRef = useRef(language)
 
@@ -479,12 +480,12 @@ function App() {
 
     const applyUser = (currentUser) => {
       if (!active) return
-      const previousId = userRef.current?.id || null
-      const nextId = currentUser?.id || null
+      const ownerKey = currentUser?.id || 'guest'
       userRef.current = currentUser
       setUser(currentUser)
 
-      if (previousId === nextId) return
+      if (ownerRef.current === ownerKey) return
+      ownerRef.current = ownerKey
 
       clearChatView()
       updateCloudState('unknown')
@@ -675,6 +676,7 @@ function App() {
     } catch {
       // Even if the network call fails, clear the local view.
       userRef.current = null
+      ownerRef.current = 'guest'
       setUser(null)
       clearChatView()
     }
