@@ -1,9 +1,36 @@
 :root {
   font-family: "Noto Kufi Arabic", "Tahoma", Arial, sans-serif;
-  color: #26352b;
-  background: #fbfaf6;
+  color-scheme: dark;
+  --bg: #0f1712;
+  --surface: #151f18;
+  --surface-2: #1b2820;
+  --text: #edf2ec;
+  --muted: #aab6ac;
+  --border: #2c3a30;
+  --accent: #93b79c;
+  --accent-strong: #365844;
+  --user-bubble: #294936;
+  --warning: #3a3325;
+  --warning-border: #5d5038;
+  color: var(--text);
+  background: var(--bg);
   font-synthesis: none;
   text-rendering: optimizeLegibility;
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+  --bg: #f7f7f2;
+  --surface: #fffefa;
+  --surface-2: #f0f1e9;
+  --text: #26352b;
+  --muted: #70786f;
+  --border: #dfE1d7;
+  --accent: #3f6048;
+  --accent-strong: #344c38;
+  --user-bubble: #344c38;
+  --warning: #f6f1e8;
+  --warning-border: #e9ddc9;
 }
 
 * { box-sizing: border-box; }
