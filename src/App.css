@@ -511,33 +511,43 @@ footer input:disabled { opacity: .55; cursor: not-allowed; }
 }
 
 /* ---------- Responsive ---------- */
-/* Portrait phones/tablets: the history sidebar becomes a closed, slide-in drawer. */
+/* Phones/tablets: history is condensed into a compact, floating popover toggled by the header button. */
 @media (max-width: 900px), (max-width: 1024px) and (orientation: portrait) {
+  header { position: relative; z-index: 16; }
   .history-panel {
     position: fixed;
-    top: 0;
-    bottom: 0;
-    inset-inline-start: 0;
-    width: min(300px, 84vw);
-    max-width: 84vw;
-    padding-top: calc(18px + env(safe-area-inset-top));
-    padding-bottom: calc(14px + env(safe-area-inset-bottom));
+    top: calc(env(safe-area-inset-top) + 78px);
+    bottom: auto;
+    inset-inline-start: auto;
+    inset-inline-end: 12px;
+    width: min(340px, calc(100vw - 24px));
+    max-width: calc(100vw - 24px);
+    height: auto;
+    max-height: min(66vh, 480px);
+    max-height: min(66dvh, 480px);
+    padding: 10px;
+    gap: 7px;
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    background: var(--surface);
+    box-shadow: 0 20px 55px rgba(0, 0, 0, .5);
+    overflow: hidden;
     z-index: 20;
-    transform: translateX(-102%);
+    opacity: 0;
+    transform: translateY(-8px) scale(.96);
+    transform-origin: top right;
     visibility: hidden;
     pointer-events: none;
-    transition: transform .24s ease, visibility 0s linear .24s;
-    box-shadow: none;
+    transition: opacity .18s ease, transform .2s cubic-bezier(.2, .8, .25, 1), visibility 0s linear .2s;
     overscroll-behavior: contain;
   }
-  html[dir="rtl"] .history-panel { transform: translateX(102%); }
-  .history-panel.open,
-  html[dir="rtl"] .history-panel.open {
-    transform: translateX(0);
+  html[dir="rtl"] .history-panel { transform-origin: top left; }
+  .history-panel.open {
+    opacity: 1;
+    transform: translateY(0) scale(1);
     visibility: visible;
     pointer-events: auto;
-    transition: transform .24s ease, visibility 0s;
-    box-shadow: 0 0 44px rgba(0, 0, 0, .4);
+    transition: opacity .18s ease, transform .2s cubic-bezier(.2, .8, .25, 1), visibility 0s;
   }
   .history-overlay {
     display: block;
@@ -546,19 +556,32 @@ footer input:disabled { opacity: .55; cursor: not-allowed; }
     z-index: 15;
     border: 0;
     padding: 0;
-    background: rgba(4, 10, 7, .55);
-    backdrop-filter: blur(2px);
+    background: rgba(4, 10, 7, .32);
+    backdrop-filter: blur(1.5px);
     cursor: pointer;
   }
-  .history-close { display: inline-grid; }
-  .history-toggle { display: inline-grid; }
-  .history-delete { opacity: .75; }
-  .history-new { padding: 12px; }
-  .history-item { padding: 11px 10px; }
-  .history-delete { width: 34px; height: 34px; }
+  .history-toggle { display: inline-grid; font-size: 17px; line-height: 1; }
+  .history-toggle[aria-expanded="true"] {
+    background: var(--surface-2);
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+  .history-close { display: none; }
+  .history-head { padding: 2px 4px 0; }
+  .history-title { font-size: 12.5px; }
+  .history-new { padding: 9px 10px; font-size: 12.5px; border-radius: 10px; }
+  .history-item { padding: 9px 10px; font-size: 12.5px; }
+  .history-delete { width: 30px; height: 30px; opacity: .7; font-size: 16px; }
+  .history-list { padding-inline-end: 0; }
+  .history-empty { margin: 8px 4px; font-size: 11.5px; }
+  .history-foot { padding: 8px 4px 0; gap: 6px; }
+  .history-note { font-size: 10.5px; line-height: 1.65; }
+  .history-email { font-size: 10.5px; }
+  .history-signin { padding: 6px 10px; font-size: 11px; border-radius: 8px; }
 }
 
 @media (max-width: 640px) {
+  .history-panel { top: calc(env(safe-area-inset-top) + 66px); }
   header {
     min-height: calc(60px + env(safe-area-inset-top));
     padding: env(safe-area-inset-top) 12px 0;
@@ -633,6 +656,15 @@ footer input:disabled { opacity: .55; cursor: not-allowed; }
 
 /* Phones in landscape: keep the header and composer compact so the chat stays readable. */
 @media (max-height: 520px) and (orientation: landscape) {
+  .history-panel {
+    top: calc(env(safe-area-inset-top) + 56px);
+    max-height: min(68vh, calc(100vh - 72px));
+    max-height: min(68dvh, calc(100dvh - 72px));
+    padding: 8px;
+    gap: 5px;
+  }
+  .history-note { display: none; }
+  .history-foot { padding-top: 6px; }
   header {
     min-height: 50px;
     padding-top: 0;

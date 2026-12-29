@@ -807,12 +807,12 @@ function App() {
               className="history-toggle"
               type="button"
               onClick={() => setHistoryOpen((open) => !open)}
-              title={t.history}
-              aria-label={t.history}
+              title={historyOpen ? t.close : t.history}
+              aria-label={historyOpen ? t.close : t.history}
               aria-controls="history-panel"
               aria-expanded={historyOpen}
             >
-              ☰
+              {historyOpen ? '×' : '☰'}
             </button>
             <button
               className="icon-button"
