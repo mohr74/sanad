@@ -7,15 +7,92 @@ import './App.css'
 const logoUrl = `${import.meta.env.BASE_URL}sanad-logo.jpg`
 const redirectUrl = `${window.location.origin}${window.location.pathname}`
 
+const COMPACT_QUERY = '(max-width: 900px), (max-width: 1024px) and (orientation: portrait)'
+
+function Svg({ size = 18, children }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      {children}
+    </svg>
+  )
+}
+
+const PanelIcon = ({ size }) => (
+  <Svg size={size}>
+    <rect x="3" y="4" width="18" height="16" rx="3" />
+    <path d="M9 4v16" />
+  </Svg>
+)
+const PlusIcon = ({ size }) => (
+  <Svg size={size}>
+    <path d="M12 5v14M5 12h14" />
+  </Svg>
+)
+const SearchIcon = ({ size }) => (
+  <Svg size={size}>
+    <circle cx="11" cy="11" r="7" />
+    <path d="m20 20-3.5-3.5" />
+  </Svg>
+)
+const TrashIcon = ({ size }) => (
+  <Svg size={size}>
+    <path d="M4 7h16M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M10 11v6M14 11v6" />
+  </Svg>
+)
+const ArrowUpIcon = ({ size }) => (
+  <Svg size={size}>
+    <path d="M12 19V5M6 11l6-6 6 6" />
+  </Svg>
+)
+const SparkIcon = ({ size }) => (
+  <Svg size={size}>
+    <path d="M12 2.5v19M2.5 12h19M5.3 5.3l13.4 13.4M18.7 5.3 5.3 18.7" strokeWidth="2.4" />
+  </Svg>
+)
+const SunIcon = ({ size }) => (
+  <Svg size={size}>
+    <circle cx="12" cy="12" r="4" />
+    <path d="M12 2.5v2M12 19.5v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2.5 12h2M19.5 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" />
+  </Svg>
+)
+const MoonIcon = ({ size }) => (
+  <Svg size={size}>
+    <path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z" />
+  </Svg>
+)
+const CloseIcon = ({ size }) => (
+  <Svg size={size}>
+    <path d="M6 6l12 12M18 6 6 18" />
+  </Svg>
+)
+const LogoutIcon = ({ size }) => (
+  <Svg size={size}>
+    <path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 17l5-5-5-5M15 12H4" />
+  </Svg>
+)
+const LoginIcon = ({ size }) => (
+  <Svg size={size}>
+    <path d="M9 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h3M15 8l4 4-4 4M19 12H9" />
+  </Svg>
+)
+
 const strings = {
   ar: {
     newChat: 'محادثة جديدة',
     welcome: 'أهلًا بك في',
+    greeting: 'أهلًا بك في Sanad AI',
     copy: 'مساحة هادئة للسؤال والتأمل، تستند إلى آيات القرآن الكريم والأحاديث الصحيحة.',
+    recents: 'الأخيرة',
+    searchChats: 'ابحث في المحادثات',
+    searchEmpty: 'لا توجد محادثات مطابقة.',
+    collapseSidebar: 'إخفاء القائمة الجانبية',
+    expandSidebar: 'إظهار القائمة الجانبية',
+    searchScope: 'القرآن والحديث',
+    guestName: 'زائر',
     prompt1: 'السكينة وقت الضيق',
     prompt2: 'آيات وأحاديث عن الصبر',
     prompt3: 'تفسير آية الكرسي',
-    placeholder: 'اكتب ما يشغل بالك...',
+    placeholder: 'كيف أساعدك اليوم؟',
     send: 'إرسال',
     loadingSources: 'جارٍ تجهيز المصادر...',
     ready: 'جاهز',
@@ -64,11 +141,19 @@ const strings = {
   en: {
     newChat: 'New chat',
     welcome: 'Welcome to',
+    greeting: 'Welcome to Sanad AI',
     copy: 'A calm space for questions and reflection, based on Quranic verses and authentic hadith.',
+    recents: 'Recents',
+    searchChats: 'Search chats',
+    searchEmpty: 'No matching chats.',
+    collapseSidebar: 'Collapse sidebar',
+    expandSidebar: 'Expand sidebar',
+    searchScope: 'Quran & Hadith',
+    guestName: 'Guest',
     prompt1: 'Peace in times of distress',
     prompt2: 'Verses and hadith about patience',
     prompt3: 'Explaining Ayat al-Kursi',
-    placeholder: 'What is on your mind?',
+    placeholder: 'How can I help you today?',
     send: 'Send',
     loadingSources: 'Preparing sources...',
     ready: 'Ready',
@@ -256,6 +341,9 @@ function App() {
   const [conversations, setConversations] = useState([])
   const [activeConversationId, setActiveConversationId] = useState(null)
   const [historyOpen, setHistoryOpen] = useState(false)
+  const [historyQuery, setHistoryQuery] = useState('')
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(() => readStorage('sanad-sidebar') === 'collapsed')
+  const [compact, setCompact] = useState(() => window.matchMedia(COMPACT_QUERY).matches)
   const [cloudState, setCloudState] = useState('unknown')
 
   const workerRef = useRef(null)
@@ -357,6 +445,7 @@ function App() {
   // Theme and language are reflected on <html> so direction and colors follow the UI language.
   useEffect(() => {
     document.documentElement.dataset.theme = theme
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', theme === 'dark' ? '#262624' : '#faf9f5')
     writeStorage('sanad-theme', theme)
   }, [theme])
 
@@ -367,6 +456,20 @@ function App() {
   }, [language])
 
   // Local search worker: starts once and stays ready; no model downloads.
+  useEffect(() => {
+    const query = window.matchMedia(COMPACT_QUERY)
+    const onChange = () => {
+      setCompact(query.matches)
+      if (!query.matches) setHistoryOpen(false)
+    }
+    query.addEventListener('change', onChange)
+    return () => query.removeEventListener('change', onChange)
+  }, [])
+
+  useEffect(() => {
+    writeStorage('sanad-sidebar', sidebarCollapsed ? 'collapsed' : 'open')
+  }, [sidebarCollapsed])
+
   useEffect(() => {
     const worker = new Worker(new URL('./workers/search.worker.js', import.meta.url), { type: 'module' })
     workerRef.current = worker
@@ -720,26 +823,110 @@ function App() {
 
   const statusIsError = ['searchFailed', 'loadFailed', 'savedFailure', 'historyFailure'].includes(status.key)
 
+  const historyVisible = compact ? historyOpen : !sidebarCollapsed
+  const toggleHistory = () => {
+    if (compact) setHistoryOpen((open) => !open)
+    else setSidebarCollapsed((collapsed) => !collapsed)
+  }
+
+  const filteredConversations = useMemo(() => {
+    const query = historyQuery.trim().toLowerCase()
+    if (!query) return conversations
+    return conversations.filter((conversation) => (conversation.title || '').toLowerCase().includes(query))
+  }, [conversations, historyQuery])
+
+  const statusRow = (
+    <div className={`status-row ${statusIsError ? 'error' : ''}`} role="status">
+      {status.key === 'ready' && <span className="status-dot" aria-hidden="true" />}
+      <span>{statusText}</span>
+      {status.key === 'loadFailed' && (
+        <button className="retry-button" type="button" onClick={retryInit}>{t.retry}</button>
+      )}
+    </div>
+  )
+
+  const composer = (
+    <div className="composer-block">
+      <form className="composer" onSubmit={send}>
+        <input
+          id="question-input"
+          value={input}
+          onChange={(event) => setInput(event.target.value)}
+          placeholder={t.placeholder}
+          aria-label={language === 'ar' ? 'سؤال المستخدم' : 'User question'}
+          disabled={!ready || busy}
+          autoComplete="off"
+        />
+        <div className="composer-bar">
+          <span className="composer-hint"><SparkIcon size={13} />{t.searchScope}</span>
+          <button
+            className="send-button"
+            type="submit"
+            disabled={!ready || busy || !input.trim()}
+            aria-label={t.send}
+            title={t.send}
+          >
+            <ArrowUpIcon size={18} />
+          </button>
+        </div>
+      </form>
+      <p className="disclaimer">{t.disclaimer}</p>
+    </div>
+  )
+
   return (
-    <div className="app">
-      {historyOpen && (
+    <div className={`app ${!compact && sidebarCollapsed ? 'sidebar-collapsed' : ''}`}>
+      {compact && historyOpen && (
         <button className="history-overlay" type="button" aria-label={t.close} onClick={() => setHistoryOpen(false)} />
       )}
 
-      <aside id="history-panel" className={`history-panel ${historyOpen ? 'open' : ''}`} aria-label={t.history}>
+      <aside id="history-panel" className={`history-panel ${compact && historyOpen ? 'open' : ''}`} aria-label={t.history}>
         <div className="history-head">
-          <span className="history-title">{t.history}</span>
-          <button className="history-close" type="button" onClick={() => setHistoryOpen(false)} aria-label={t.close}>×</button>
+          <div className="brand sidebar-brand">
+            <span className="brand-mark" aria-hidden="true"><img src={logoUrl} alt="" /></span>
+            <span className="brand-copy">
+              <strong>Sanad AI</strong>
+              <small>{language === 'ar' ? 'سند · القرآن والسنة' : 'Sanad · Quran and Sunnah'}</small>
+            </span>
+          </div>
+          {!compact && (
+            <button
+              className="sidebar-collapse"
+              type="button"
+              onClick={() => setSidebarCollapsed(true)}
+              title={t.collapseSidebar}
+              aria-label={t.collapseSidebar}
+            >
+              <PanelIcon size={18} />
+            </button>
+          )}
         </div>
+
         <button className="history-new" type="button" onClick={startNewChat}>
-          <span aria-hidden="true">＋</span>
-          {t.newChat}
+          <PlusIcon size={16} />
+          <span>{t.newChat}</span>
         </button>
+
+        <label className="history-search">
+          <SearchIcon size={15} />
+          <input
+            type="search"
+            value={historyQuery}
+            onChange={(event) => setHistoryQuery(event.target.value)}
+            placeholder={t.searchChats}
+            aria-label={t.searchChats}
+          />
+        </label>
+
+        <div className="history-title">{t.recents}</div>
+
         <div className="history-list">
           {conversations.length === 0 ? (
             <p className="history-empty">{t.noHistory}</p>
+          ) : filteredConversations.length === 0 ? (
+            <p className="history-empty">{t.searchEmpty}</p>
           ) : (
-            conversations.map((conversation) => (
+            filteredConversations.map((conversation) => (
               <div
                 className={`history-row ${conversation.id === activeConversationId ? 'active' : ''}`}
                 key={conversation.id}
@@ -762,18 +949,25 @@ function App() {
                     void deleteConversation(conversation)
                   }}
                 >
-                  ×
+                  <TrashIcon size={14} />
                 </button>
               </div>
             ))
           )}
         </div>
+
         <div className="history-foot">
           {user ? (
             <>
-              <span className="history-email" title={user.email || ''}>{user.email}</span>
               {cloudState === 'missing' && <p className="history-note">{t.cloudOffNote}</p>}
               {cloudState === 'error' && <p className="history-note error-note">{t.historyFailure}</p>}
+              <div className="sidebar-account">
+                <span className="avatar" aria-hidden="true">{(user.email || '?').trim().charAt(0).toUpperCase()}</span>
+                <span className="history-email" title={user.email || ''}>{user.email}</span>
+                <button className="account-action" type="button" onClick={signOut} title={t.logout} aria-label={t.logout}>
+                  <LogoutIcon size={16} />
+                </button>
+              </div>
             </>
           ) : (
             <>
@@ -786,7 +980,8 @@ function App() {
                   openAuth('login')
                 }}
               >
-                {t.login}
+                <LoginIcon size={15} />
+                <span>{t.login}</span>
               </button>
             </>
           )}
@@ -795,25 +990,27 @@ function App() {
 
       <div className="app-main">
         <header>
-          <div className="brand">
-            <span className="brand-mark" aria-hidden="true"><img src={logoUrl} alt="" /></span>
-            <span className="brand-copy">
-              <strong>Sanad AI</strong>
-              <small>{language === 'ar' ? 'سند · القرآن والسنة' : 'Sanad · Quran and Sunnah'}</small>
-            </span>
-          </div>
-          <nav className="top-actions" aria-label={language === 'ar' ? 'أدوات سريعة' : 'Quick actions'}>
+          <div className="header-start">
             <button
               className="history-toggle"
               type="button"
-              onClick={() => setHistoryOpen((open) => !open)}
-              title={historyOpen ? t.close : t.history}
-              aria-label={historyOpen ? t.close : t.history}
+              onClick={toggleHistory}
+              title={historyVisible ? (compact ? t.close : t.collapseSidebar) : (compact ? t.history : t.expandSidebar)}
+              aria-label={historyVisible ? (compact ? t.close : t.collapseSidebar) : (compact ? t.history : t.expandSidebar)}
               aria-controls="history-panel"
-              aria-expanded={historyOpen}
+              aria-expanded={historyVisible}
             >
-              {historyOpen ? '×' : '☰'}
+              {compact && historyOpen ? <CloseIcon size={18} /> : <PanelIcon size={18} />}
             </button>
+            <div className="brand">
+              <span className="brand-mark" aria-hidden="true"><img src={logoUrl} alt="" /></span>
+              <span className="brand-copy">
+                <strong>Sanad AI</strong>
+                <small>{language === 'ar' ? 'سند · القرآن والسنة' : 'Sanad · Quran and Sunnah'}</small>
+              </span>
+            </div>
+          </div>
+          <nav className="top-actions" aria-label={language === 'ar' ? 'أدوات سريعة' : 'Quick actions'}>
             <button
               className="icon-button"
               type="button"
@@ -821,7 +1018,7 @@ function App() {
               title={theme === 'dark' ? t.light : t.dark}
               aria-label={theme === 'dark' ? t.light : t.dark}
             >
-              {theme === 'dark' ? '☀' : '☾'}
+              {theme === 'dark' ? <SunIcon size={17} /> : <MoonIcon size={17} />}
             </button>
             <button
               className="language-button"
@@ -833,9 +1030,15 @@ function App() {
               {language === 'ar' ? 'EN' : 'ع'}
             </button>
             {user ? (
-              <button className="account-button" type="button" onClick={signOut}>{t.logout}</button>
+              <button className="account-button" type="button" onClick={signOut} title={t.logout}>
+                <LogoutIcon size={15} />
+                <span>{t.logout}</span>
+              </button>
             ) : (
-              <button className="account-button" type="button" onClick={() => openAuth('login')} title={t.login}>{t.signIn}</button>
+              <button className="account-button" type="button" onClick={() => openAuth('login')} title={t.login}>
+                <LoginIcon size={15} />
+                <span>{t.signIn}</span>
+              </button>
             )}
           </nav>
         </header>
@@ -844,20 +1047,26 @@ function App() {
           <div className={`conversation ${messages.length ? 'has-messages' : 'is-empty'}`}>
             {messages.length === 0 ? (
               <section className="welcome">
-                <span className="welcome-mark" aria-hidden="true"><img src={logoUrl} alt="" /></span>
-                <p className="eyebrow">{t.welcome}</p>
-                <h1>Sanad AI</h1>
+                <h1 className="greeting">
+                  <span className="greeting-mark" aria-hidden="true"><SparkIcon size={30} /></span>
+                  <span>{t.greeting}</span>
+                </h1>
                 <p className="welcome-copy">{t.copy}</p>
+                {composer}
                 <div className="suggestions" aria-label={language === 'ar' ? 'أسئلة مقترحة' : 'Suggested questions'}>
                   <button type="button" onClick={() => selectPrompt('prompt1')}>{t.prompt1}</button>
                   <button type="button" onClick={() => selectPrompt('prompt2')}>{t.prompt2}</button>
                   <button type="button" onClick={() => selectPrompt('prompt3')}>{t.prompt3}</button>
                 </div>
+                {statusRow}
               </section>
             ) : (
               <section className="chat" aria-live="polite">
                 {messages.map((message, index) => (
                   <article className={`message ${message.role}`} key={index}>
+                    {message.role === 'assistant' && (
+                      <span className="assistant-mark" aria-hidden="true"><SparkIcon size={16} /></span>
+                    )}
                     {message.text && <p className="bubble">{message.text}</p>}
                     {message.cards?.map((card, cardIndex) => (
                       <div className="source-card" key={`${card.type}-${card.number}-${cardIndex}`}>
@@ -897,30 +1106,12 @@ function App() {
           </div>
         </main>
 
-        <footer>
-          <div className={`status-row ${statusIsError ? 'error' : ''}`} role="status">
-            <span>{statusText}</span>
-            {status.key === 'loadFailed' && (
-              <button className="retry-button" type="button" onClick={retryInit}>{t.retry}</button>
-            )}
-          </div>
-          <form onSubmit={send}>
-            <input
-              id="question-input"
-              value={input}
-              onChange={(event) => setInput(event.target.value)}
-              placeholder={t.placeholder}
-              aria-label={language === 'ar' ? 'سؤال المستخدم' : 'User question'}
-              disabled={!ready || busy}
-              autoComplete="off"
-            />
-            <button type="submit" disabled={!ready || busy || !input.trim()} aria-label={t.send}>
-              <span>{t.send}</span>
-              <span aria-hidden="true">↑</span>
-            </button>
-          </form>
-          <p className="disclaimer">{t.disclaimer}</p>
-        </footer>
+        {messages.length > 0 && (
+          <footer>
+            {statusRow}
+            {composer}
+          </footer>
+        )}
       </div>
 
       {authOpen && (

@@ -1,17 +1,26 @@
 :root {
-  font-family: "Noto Kufi Arabic", "Segoe UI", Tahoma, Arial, sans-serif;
+  font-family: var(--font-sans);
   color-scheme: dark;
-  --bg: #0f1712;
-  --surface: #151f18;
-  --surface-2: #1b2820;
-  --text: #edf2ec;
-  --muted: #aab6ac;
-  --border: #2c3a30;
-  --accent: #93b79c;
-  --accent-strong: #365844;
-  --user-bubble: #294936;
-  --error: #e6b0a8;
-  --ok: #9fd0ad;
+  --font-sans: "Styrene B", ui-sans-serif, system-ui, -apple-system, "Segoe UI", "Noto Sans", "Noto Sans Arabic", "Helvetica Neue", Arial, Tahoma, sans-serif;
+  --font-serif: "Copernicus", "Tiempos Text", "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, "Geeza Pro", "Noto Naskh Arabic", "Amiri", "Times New Roman", serif;
+  --bg: #262624;
+  --sidebar-bg: #1f1e1d;
+  --surface: #30302e;
+  --surface-2: #3a3937;
+  --sidebar-hover: #2f2e2c;
+  --text: #f0eee6;
+  --muted: #a6a39a;
+  --border: #3d3c39;
+  --border-strong: #55534e;
+  --accent: #d97757;
+  --accent-strong: #c6613f;
+  --accent-contrast: #ffffff;
+  --accent-soft: rgba(217, 119, 87, .14);
+  --user-bubble: #3a3937;
+  --error: #e58c7e;
+  --ok: #8fc7a2;
+  --shadow: rgba(0, 0, 0, .38);
+  --overlay: rgba(12, 12, 11, .5);
   color: var(--text);
   background: var(--bg);
   font-synthesis: none;
@@ -21,17 +30,24 @@
 
 :root[data-theme="light"] {
   color-scheme: light;
-  --bg: #f7f7f2;
-  --surface: #fffefa;
-  --surface-2: #f0f1e9;
-  --text: #26352b;
-  --muted: #646c63;
-  --border: #dfe1d7;
-  --accent: #3f6048;
-  --accent-strong: #344c38;
-  --user-bubble: #344c38;
+  --bg: #faf9f5;
+  --sidebar-bg: #f0eee6;
+  --surface: #ffffff;
+  --surface-2: #eae8e1;
+  --sidebar-hover: #e6e3da;
+  --text: #1f1e1d;
+  --muted: #6e6c64;
+  --border: #e2dfd6;
+  --border-strong: #c8c4b8;
+  --accent: #c6613f;
+  --accent-strong: #b25233;
+  --accent-contrast: #ffffff;
+  --accent-soft: rgba(198, 97, 63, .12);
+  --user-bubble: #eae8e1;
   --error: #a63a2f;
   --ok: #2f6b45;
+  --shadow: rgba(31, 30, 29, .14);
+  --overlay: rgba(31, 30, 29, .28);
 }
 
 * { box-sizing: border-box; }
@@ -55,8 +71,11 @@ a { color: inherit; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after {
+  *,
+  *::before,
+  *::after {
     scroll-behavior: auto !important;
-    transition: none !important;
+    transition-duration: .01ms !important;
+    animation-duration: .01ms !important;
   }
 }
