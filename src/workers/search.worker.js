@@ -16,8 +16,9 @@ self.onmessage = (event) => {
         postMessage({ type: 'error', message: 'search engine is not ready', requestId: data.requestId })
         return
       }
-      const cleanQuery = data.query || ''
-      const results = engine.search(cleanQuery, 24, null, context)
+const cleanQuery = data.query || ''
+      const searchContext = data.context || {}
+      const results = engine.search(cleanQuery, 24, null, searchContext)
       // Return results AND meta
       postMessage({ 
         type: 'results', 
@@ -25,7 +26,7 @@ self.onmessage = (event) => {
         requestId: data.requestId, 
         lang: data.lang,
         results,
-        meta: context.meta || {}
+        meta: searchContext.meta || {}
       })
     } catch (error) {
       postMessage({ type: 'error', message: error?.message || 'search failed', requestId: data.requestId })

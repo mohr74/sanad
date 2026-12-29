@@ -240,10 +240,11 @@ function buildAnswer(results, query, lang, meta) {
 }
 
 function buildConversationContext(messages, lang = 'ar') {
-  const recent = messages
-    .filter((m) => m.role === 'user')
+  const msgList = messages || []
+  const recent = msgList
+    .filter((m) => m && m.role === 'user')
     .slice(-3)
-    .map((m) => m.text)
+    .map((m) => m.text || '')
     .join(' | ')
 
   const context = {
