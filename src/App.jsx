@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { supabase } from './supabase'
 import { loadLocalConversations, randomId, saveLocalConversations } from './storage'
+import { composeAnswerText, smallTalkReply } from './lib/conversation'
 import './App.css'
 
 const logoUrl = `${import.meta.env.BASE_URL}sanad-logo.jpg`
@@ -143,16 +144,12 @@ function buildAnswer(results, query, lang) {
       role: 'assistant',
       cards: [],
       extras: [],
-      text: lang === 'ar'
-        ? 'لم أعثر على نص مرتبط بوضوح بسؤالك ضمن المصادر المتاحة. جرّب صياغة أخرى أو كلمات مفتاحية مختلفة.'
-        : 'No clearly related text was found in the available sources. Try different wording or keywords.',
+      text: composeAnswerText(query, lang, { hasResults: false, isRuling: false }),
     }
   }
   const shown = new Set(cards)
   const extras = results.filter((item) => !shown.has(item))
-  const text = isRuling(query)
-    ? (lang === 'ar' ? 'Sanad AI أداة للاستذكار، وليست فتوى.' : 'Sanad AI is a tool for remembrance, not a fatwa.')
-    : (lang === 'ar' ? 'إليك أقرب آية وأقرب حديث إلى سؤالك.' : 'Here are the closest verse and hadith to your question.')
+  const text = composeAnswerText(query, lang, { hasResults: true, isRuling: isRuling(query) })
   return { role: 'assistant', cards, extras, text }
 }
 
@@ -538,18 +535,30 @@ function App() {
     event.preventDefault()
     const query = input.trim()
     if (!query || !ready || busy) return
-    setBusy(true)
-    const nextMessages = [...messagesRef.current, { role: 'user', text: query }]
-    updateMessages(nextMessages)
-    persistConversation(nextMessages)
+    const lang = languageRef.current
+    const withUser = [...messagesRef.current, { role: 'user', text: query }]
     setInput('')
+
+    // Greetings and gentle small talk are answered directly, without searching the corpus.
+    const smallTalk = smallTalkReply(query, lang)
+    if (smallTalk) {
+      const nextMessages = [...withUser, { role: 'assistant', cards: [], extras: [], text: smallTalk }]
+      updateMessages(nextMessages)
+      persistConversation(nextMessages)
+      setStatus(idleStatus())
+      return
+    }
+
+    setBusy(true)
+    updateMessages(withUser)
+    persistConversation(withUser)
     setStatus({ key: 'searching' })
     requestIdRef.current += 1
     workerRef.current?.postMessage({
       type: 'search',
       query,
       requestId: requestIdRef.current,
-      lang: languageRef.current,
+      lang,
     })
   }
 
