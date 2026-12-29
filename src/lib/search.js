@@ -66,7 +66,7 @@ const THEME_DEFS = [
       'مكتئبه', 'اكتئاب', 'هم', 'غم', 'كرب', 'وحيد', 'وحيده', 'لوحدي', 'مستوحش', 'قلقان', 'قلق',
       'متوتر', 'خايف', 'خايفه', 'خوف', 'فزع', 'مرعوب', 'رعب', 'مذعور', 'وسواس', 'مكسور', 'منكسر',
       'مهموم', 'مهمومه', 'مغموم', 'مغمومه', 'محبط', 'محبطه', 'يائس', 'يائسه', 'مش قادر', 'مش قادره',
-      'نفسي', 'ضاق', 'ضايقني',
+      'ضاق', 'ضايقني',
     ],
     terms: [
       'طمانينه', 'طمين', 'يطمين', 'تطمين', 'مطمين', 'اطمين', 'سكينه', 'سكين', 'سكن', 'يسكن', 'امن', 'امان', 'ذكر', 'قلب', 'قلوب', 'صدر',
@@ -78,7 +78,6 @@ const THEME_DEFS = [
     triggers: [
       'صبر', 'صبري', 'صابر', 'صابره', 'نفد', 'زهقت', 'زهقان', 'زهقانه', 'مليت', 'ملل', 'ابتلاء', 'بلاء',
       'مصيبه', 'شده', 'ازمه', 'محنه', 'فتنه', 'فشل', 'فشلت', 'خسرت', 'خساره', 'قنط', 'قنوط', 'مستسلم',
-      'تعبت', 'تعب',
     ],
     terms: [
       'صبر', 'صابر', 'صابرون', 'صابرين', 'يصبر', 'اصبر', 'اصبروا', 'صبروا', 'صبرا', 'ابتلاء', 'ابتلي',
@@ -99,8 +98,8 @@ const THEME_DEFS = [
   {
     triggers: [
       'رزق', 'رزقي', 'فلوس', 'فقر', 'فقير', 'مفلس', 'بطاله', 'شغل', 'شغلي', 'وظيفه', 'وظيفتي', 'بيزنس',
-      'مصاريف', 'دين', 'ديون', 'قرض', 'مديون', 'قسط', 'اقساط', 'فاتوره', 'محتاج', 'محتاجه', 'عوز',
-      'عوزه', 'فلس', 'راتب', 'مرتب', 'معاش', 'تجاره',
+      'مصاريف', 'دين', 'ديون', 'قرض', 'مديون', 'قسط', 'اقساط', 'فاتوره',
+      'فلس', 'راتب', 'مرتب', 'معاش', 'تجاره',
     ],
     terms: [
       'رزق', 'رازق', 'يرزق', 'فضل', 'غني', 'فقر', 'بركه', 'شكر', 'توكل', 'سعي', 'عمل', 'صبر', 'يسر',
@@ -110,7 +109,7 @@ const THEME_DEFS = [
   {
     triggers: [
       'مرض', 'مريض', 'مريضه', 'وجع', 'الم', 'شفاء', 'اشفي', 'شفاني', 'سقم', 'صحه', 'عافيه', 'عمليه',
-      'مستشفي', 'دكتور', 'دوا', 'دواء', 'مرضت', 'وجعان', 'وجعانه', 'تعبت', 'تعب',
+      'مستشفي', 'دكتور', 'دوا', 'دواء', 'مرضت', 'وجعان',
     ],
     terms: [
       'شفاء', 'يشفي', 'شفا', 'مرض', 'مريض', 'الم', 'صبر', 'اجر', 'رحمه', 'دعاء', 'عافيه', 'سلامه',
@@ -119,8 +118,8 @@ const THEME_DEFS = [
   },
   {
     triggers: [
-      'فقدت', 'فقدان', 'مات', 'ميت', 'ماتت', 'وفاه', 'فراق', 'غايب', 'رحل', 'وحيد', 'وحده', 'فقيد',
-      'مفقود', 'استرجاع', 'موت', 'قبر', 'اخره', 'جنه', 'نار', 'جنازه', 'عزاء', 'وفيات',
+      'فقدان', 'مات', 'ميت', 'ماتت', 'وفاه', 'فراق', 'غايب', 'رحل', 'فقيد',
+      'مفقود', 'استرجاع', 'موت', 'قبر', 'اخره', 'جنازه', 'عزاء', 'وفيات',
     ],
     terms: [
       'صبر', 'صابرون', 'صابرين', 'استرجاع', 'رحمه', 'جنه', 'صالح', 'اجر', 'موت', 'حياه', 'لقاء', 'امن',
@@ -256,6 +255,305 @@ const THEMES = THEME_DEFS.map((theme) => ({
   terms: [...new Set(theme.terms.map(normalizeArabic))],
 }))
 
+// === Curated topic layer: emotional/acute topics routed first, lexical fallback later ===
+const TOPIC_DEFS = [
+  // sleep: 2:255 + #1735; more 1734, 465, 78:9
+  {
+    triggers: ['نوم', 'ارق', 'مسهد', 'سهر', 'سهران', 'انام', 'نائم', 'نعسان', 'مش قادر انام', 'عايز أنام'],
+    quranKey: [2, 255],
+    hadithNumber: 1735,
+    more: [1734, 465, 78 * 1000 + 9],
+    priority: 0,
+  },
+  // waswasah: 114:4 + #82; more 7:200, 23:97/98, 41:36, 83
+  {
+    triggers: ['وسواس', 'وسواسيات', 'تفكير زائد', 'اوف', 'اوفة', 'رقية', 'رقية شر'],
+    quranKey: [114, 4],
+    hadithNumber: 82,
+    more: [7 * 1000 + 200, 23 * 1000 + 97, 23 * 1000 + 98, 41 * 1000 + 36, 83],
+    priority: 1,
+  },
+  // illness: 26:80 + #1414; more 17:82, 21:83, 1415, 1417
+  {
+    triggers: ['مرض', 'مريض', 'وجع', 'سقم', 'اشفي', 'شفاني', 'مستشفى', 'دكتور', 'دواء', 'مرتض'],
+    quranKey: [26, 80],
+    hadithNumber: 1414,
+    more: [17 * 1000 + 82, 21 * 1000 + 83, 1415, 1417],
+    priority: 2,
+  },
+  // death: 2:156 + #533; more 2:157, 3:185, 531, 1663
+  {
+    triggers: ['موت', 'ميت', 'مات', 'وفاة', 'قبر', 'اخره', 'جنازه', 'عزاء'],
+    quranKey: [2, 156],
+    hadithNumber: 533,
+    more: [2 * 1000 + 157, 3 * 1000 + 185, 531, 1663],
+    priority: 3,
+  },
+  // fajr: 17:78 + #380; more 367, 369, 383, 2:238
+  {
+    triggers: ['فجر', 'صلاة الفجر'],
+    quranKey: [17, 78],
+    hadithNumber: 380,
+    more: [367, 369, 383, 2 * 1000 + 238],
+    priority: 4,
+  },
+  // prayer: 29:45 + #52; more 381, 275, 23:2, 2:45
+  {
+    triggers: ['صلاة', 'فرض', 'تقصير', 'مسجد'],
+    quranKey: [29, 45],
+    hadithNumber: 52,
+    more: [381, 275, 23 * 1000 + 2, 2 * 1000 + 45],
+    priority: 5,
+  },
+  // study/exam: 20:114 + #615; more 94:6, 58:11, 39:9, 627
+  {
+    triggers: ['دراسة', 'امتحان', 'مذاكرة', 'جامعة', 'مدرسة'],
+    quranKey: [20, 114],
+    hadithNumber: 615,
+    more: [94 * 1000 + 6, 58 * 1000 + 11, 39 * 1000 + 9, 627],
+    priority: 6,
+  },
+  // anger: 3:134 + #1676; more 41:34, 7:199, 1500, 3:159
+  {
+    triggers: ['غضب', 'غضبان', 'تعصب', 'تعصبي'],
+    quranKey: [3, 134],
+    hadithNumber: 1676,
+    more: [41 * 1000 + 34, 7 * 1000 + 199, 1500, 3 * 1000 + 159],
+    priority: 7,
+  },
+  // envy/evil eye: 113:5 + #1411; more 68:51, 1418, 1419, 12:67
+  {
+    triggers: ['عين', 'حاسد', 'حاسديه', 'وسواس'],
+    quranKey: [113, 5],
+    hadithNumber: 1411,
+    more: [68 * 1000 + 51, 1418, 1419, 12 * 1000 + 67],
+    priority: 8,
+  },
+  // repentance: 39:53 + #1748; more 1747, 1729, 1760, 1754, 25:70, 2:160
+  {
+    triggers: ['توبة', 'تاب', 'رجع', 'رجعة', 'استغفار', 'غفران'],
+    quranKey: [39, 53],
+    hadithNumber: 1748,
+    more: [1747, 1729, 1760, 1754, 25 * 1000 + 70, 2 * 1000 + 160],
+    priority: 9,
+  },
+  // gratitude: 14:7 + #1727 (best available Bukhari fit); more 1725, 736, 2:152, 16:18
+  {
+    triggers: ['شكر', 'حمد', 'نعمه', 'امتنان', 'فضل'],
+    quranKey: [14, 7],
+    hadithNumber: 1727,
+    more: [1725, 736, 2 * 1000 + 152, 16 * 1000 + 18],
+    priority: 10,
+  },
+  // tawakkul: 65:3 + #131 (contains "وعلى ربهم يتوكلين"); more 3:159, 8:49, 65:2, 627, 613, 1657
+  {
+    triggers: ['توكل', 'توكلي', 'على الله'],
+    quranKey: [65, 3],
+    hadithNumber: 131,
+    more: [3 * 1000 + 159, 8 * 1000 + 49, 65 * 1000 + 2, 627, 613, 1657],
+    priority: 11,
+  },
+  // rizq: 11:6 + #628; more 1657, 65:3, 51:22, 613
+  {
+    triggers: ['رزق', 'رزقي', 'فلوس', 'فقر', 'فقير', 'مصاريف', 'ديون'],
+    quranKey: [11, 6],
+    hadithNumber: 628,
+    more: [1657, 65 * 1000 + 3, 51 * 1000 + 22, 613],
+    priority: 12,
+  },
+  // decisions: 3:159 + #1715; more 2:216, 18:24, 440, 1713
+  {
+    triggers: ['قرار', 'قرارات', 'استخارة', 'توتر'],
+    quranKey: [3, 159],
+    hadithNumber: 1715,
+    more: [2 * 1000 + 216, 18 * 1000 + 24, 440, 1713],
+    priority: 13,
+  },
+  // hope: 94:6 + #1713; more 94:5, 12:87, 65:4, 1728
+  {
+    triggers: ['امل', 'تفاؤل', 'مستقبل'],
+    quranKey: [94, 6],
+    hadithNumber: 1713,
+    more: [94 * 1000 + 5, 12 * 1000 + 87, 65 * 1000 + 4, 1728],
+    priority: 14,
+  },
+  // oppression: 22:60 + #1667; more 42:40, 42:41, 3:134, 85
+  {
+    triggers: ['اضطهاد', 'جحود', 'مظلوم', 'انتصار'],
+    quranKey: [22, 60],
+    hadithNumber: 1667,
+    more: [42 * 1000 + 40, 42 * 1000 + 41, 3 * 1000 + 134, 85],
+    priority: 15,
+  },
+  // marriage: 30:21 + #934; more 4:19, 25:74, 1500, 65:6
+  {
+    triggers: ['زواج', 'زوج', 'زوجتي', 'بنت', 'عريس'],
+    quranKey: [30, 21],
+    hadithNumber: 934,
+    more: [4 * 1000 + 19, 25 * 1000 + 74, 1500, 65 * 1000 + 6],
+    priority: 16,
+  },
+  // parents: 17:23 + #52; more 17:24, 31:14, 46:15, 55, 57
+  {
+    triggers: ['والد', 'والدي', 'والدتي', 'بر', 'عقوق'],
+    quranKey: [17, 23],
+    hadithNumber: 52,
+    more: [17 * 1000 + 24, 31 * 1000 + 14, 46 * 1000 + 15, 55, 57],
+    priority: 17,
+  },
+  // family/kinship: 13:21 + #1655; more 16:90, 4:1, 1656, 1657
+  {
+    triggers: ['اهل'],
+    quranKey: [13, 21],
+    hadithNumber: 1655,
+    more: [16 * 1000 + 90, 4 * 1000 + 1, 1656, 1657],
+    priority: 18,
+  },
+  // loneliness: 57:4 + #1713; more 50:16, 9:40, 1667
+  {
+    triggers: ['وحده', 'وحيد', 'وحيده', 'لوحدي', 'مستوحش'],
+    quranKey: [57, 4],
+    hadithNumber: 1713,
+    more: [50 * 1000 + 16, 9 * 1000 + 40, 1667],
+    priority: 19,
+  },
+  // patience: 2:153 + #627; more 533, 94:6, 39:10, 2:45, 531
+  {
+    triggers: ['صبر', 'متضايق', 'زعل', 'مكتئب', 'كرب'],
+    quranKey: [2, 153],
+    hadithNumber: 627,
+    more: [533, 94 * 1000 + 6, 39 * 1000 + 10, 2 * 1000 + 45, 531],
+    priority: 20,
+  },
+  // jannah: 3:133 + #1798; more 3:136, 13:35, 1799, 16:32
+  {
+    triggers: ['جنة', 'بستان'],
+    quranKey: [3, 133],
+    hadithNumber: 1798,
+    more: [3 * 1000 + 136, 13 * 1000 + 35, 1799, 16 * 1000 + 32],
+    priority: 21,
+  },
+  // dua: 2:186 + #434; more 40:60, 1715, 1737, 7:55, 1723
+  {
+    triggers: ['دعاء', 'ادع', 'رب', 'ربي'],
+    quranKey: [2, 186],
+    hadithNumber: 434,
+    more: [40 * 1000 + 60, 1715, 1737, 7 * 1000 + 55, 1723],
+    priority: 22,
+  },
+  // dhikr: 2:152 + #1725; more 13:28, 33:41, 1727, 1728, 1724, 1726
+  {
+    triggers: ['ذكر', 'اذكر', 'تسبح'],
+    quranKey: [2, 152],
+    hadithNumber: 1725,
+    more: [13 * 1000 + 28, 33 * 1000 + 41, 1727, 1728, 1724, 1726],
+    priority: 23,
+  },
+  // comfort: 13:28 + #1741; more 864, 2:286, 94:5, 12:87, 1667, 1732
+  {
+    triggers: ['طمأن', 'طمأنه', 'طمأنينة', 'سكينة', 'ريحان'],
+    quranKey: [13, 28],
+    hadithNumber: 1741,
+    more: [864, 2 * 1000 + 286, 94 * 1000 + 5, 12 * 1000 + 87, 1667, 1732],
+    priority: 24,
+  },
+  // Surah Al-Ikhlas: 112:1-4
+  {
+    triggers: ['سورة الإخلاص', 'سورة الاخلاص', 'اخلاص', 'الإخلاص'],
+    quranKey: [112, 1],
+    hadithNumber: 1727,  // #1727 mentions "كلمات خفيفات" related to ikhlas
+    more: [1725, 736, 2 * 1000 + 152, 16 * 1000 + 18],
+    priority: 26,
+  },
+]
+
+// Topics are checked in priority order (lowest number first); the first match wins.
+// Triggers are normalized once at module load, and phrases are matched on word boundaries.
+const TOPICS = TOPIC_DEFS
+  .map((def, index) => ({
+    ...def,
+    priority: def.priority ?? index,
+    triggers: [...new Set(def.triggers.map(normalizeArabic).filter(Boolean))],
+  }))
+  .sort((a, b) => a.priority - b.priority)
+
+function triggerMatchesToken(trigger, token) {
+  if (token === trigger) return true
+  // Allow short Arabic suffixes (e.g. "نومي", "مكتئبه") without opening the door to
+  // unrelated words that merely start with the same letters.
+  if (trigger.length >= 3 && token.length > trigger.length && token.startsWith(trigger)) {
+    return token.length - trigger.length <= 2
+  }
+  return false
+}
+
+function matchTopic(normalizedQuery) {
+  if (!normalizedQuery) return null
+  const paddedQuery = ` ${normalizedQuery} `
+  const tokens = normalizedQuery.split(' ')
+  const forms = new Set()
+  for (const token of tokens) {
+    forms.add(token)
+    const base = baseForm(token)
+    if (base !== token) forms.add(base)
+  }
+
+  for (const topic of TOPICS) {
+    for (const trigger of topic.triggers) {
+      if (trigger.includes(' ')) {
+        if (paddedQuery.includes(` ${trigger} `)) return topic
+      } else {
+        for (const form of forms) {
+          if (triggerMatchesToken(trigger, form)) return topic
+        }
+      }
+    }
+  }
+  return null
+}
+
+// ===== searchAnswer: curated pair + curated extras + lexical fill =====
+// Returns fully hydrated corpus items so the UI can render the cards directly.
+export function searchAnswer(engine, query, limit = 24) {
+  const analysis = analyzeQuery(query)
+  const results = []
+  const seen = new Set()
+
+  const add = (item) => {
+    if (!item || results.length >= limit) return
+    const key = item.type === 'quran'
+      ? `q-${item.surah}-${item.ayah}`
+      : `h-${item.number}`
+    if (seen.has(key)) return
+    seen.add(key)
+    results.push(item)
+  }
+
+  // Curated "more" refs are encoded as surah*1000+ayah for Quran and as the plain
+  // hadith number otherwise. Quran keys are always above 2000 (2:45 and up), while
+  // hadith numbers stop at 1906.
+  const addRef = (ref) => {
+    if (ref > 2000) add(engine.quranRef([Math.floor(ref / 1000), ref % 1000]))
+    else add(engine.hadithRef(ref))
+  }
+
+  const topic = matchTopic(analysis.normalizedQuery)
+  if (topic) {
+    if (topic.quranKey) add(engine.quranRef(topic.quranKey))
+    if (topic.hadithNumber !== null && topic.hadithNumber !== undefined) add(engine.hadithRef(topic.hadithNumber))
+    for (const ref of topic.more || []) addRef(ref)
+    for (const item of engine.search(query, limit)) add(item)
+    return results
+  }
+
+  // Lexical fallback: always surface one verse and one hadith first, then the rest.
+  const lexical = engine.search(query, limit)
+  add(lexical.find((item) => item.type === 'quran') || engine.search(query, 1, 'quran')[0])
+  add(lexical.find((item) => item.type === 'hadith') || engine.search(query, 1, 'hadith')[0])
+  for (const item of lexical) add(item)
+  return results
+}
+
 // Everyday English wording mapped to Arabic Quranic/classical search terms, so the
 // English UI can query the same Arabic corpus without a translation model.
 const ENGLISH_MAP_DEFS = [
@@ -268,7 +566,7 @@ const ENGLISH_MAP_DEFS = [
     terms: ['سكينه', 'طمانينه', 'طمين', 'تطمين', 'يطمين', 'سكن', 'يسر', 'لطف', 'فرج', 'ذكر', 'قلب', 'قلوب'],
   },
   {
-    match: ['anxi', 'worry', 'worri', 'stress', 'distress', 'depress', 'sad', 'sadness', 'grief', 'sorrow', 'unhappy', 'upset', 'overwhelm', 'lonely', 'alone', 'fear', 'afraid', 'scared', 'panic', 'hopeless', 'despair'],
+    match: ['anxi', 'anxiety', 'anxious', 'worry', 'worri', 'stress', 'distress', 'depress', 'sad', 'sadness', 'grief', 'sorrow', 'unhappy', 'upset', 'overwhelm', 'lonely', 'alone', 'fear', 'afraid', 'scared', 'panic', 'hopeless', 'despair'],
     terms: ['هم', 'غم', 'حزن', 'كرب', 'ضيق', 'خوف', 'فزع', 'طمانينه', 'سكينه', 'صبر', 'رحمه', 'لطف', 'فرج', 'توكل', 'ذكر', 'قلب', 'امن', 'امان'],
   },
   {
@@ -463,8 +761,17 @@ export function createSearchEngine(corpus) {
     }
   })
   const total = docs.length
+  const quranByKey = new Map()
+  const hadithByNumber = new Map()
+  for (const doc of docs) {
+    const item = doc.item
+    if (item.type === 'quran') quranByKey.set(item.surah * 1000 + item.ayah, item)
+    else if (item.type === 'hadith') hadithByNumber.set(item.number, item)
+  }
+  const quranRef = (key) => (key ? quranByKey.get(key[0] * 1000 + key[1]) || null : null)
+  const hadithRef = (number) => (number === null || number === undefined ? null : hadithByNumber.get(number) || null)
 
-  function search(query, limit = 12) {
+  function search(query, limit = 12, type = null) {
     const { terms, coreQuery, normalizedQuery } = analyzeQuery(query)
     if (!terms.length) return []
 
@@ -482,6 +789,7 @@ export function createSearchEngine(corpus) {
 
     const hits = []
     for (const doc of docs) {
+      if (type && doc.item.type !== type) continue
       const matches = []
       for (const stat of stats) {
         const fieldWeight = matchesTerm(doc, stat.term)
@@ -530,5 +838,5 @@ export function createSearchEngine(corpus) {
     return unique
   }
 
-  return { search, size: docs.length }
+  return { search, size: docs.length, quranRef, hadithRef }
 }

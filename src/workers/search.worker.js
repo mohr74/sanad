@@ -1,4 +1,4 @@
-import { createSearchEngine } from '../lib/search.js'
+import { createSearchEngine, searchAnswer } from '../lib/search.js'
 
 const arabicSurahNames = [
   'الفاتحة', 'البقرة', 'آل عمران', 'النساء', 'المائدة', 'الأنعام', 'الأعراف', 'الأنفال', 'التوبة', 'يونس',
@@ -58,7 +58,7 @@ self.onmessage = (event) => {
         postMessage({ type: 'error', message: 'search engine is not ready', requestId: data.requestId })
         return
       }
-      const results = engine.search(data.query, 12)
+      const results = searchAnswer(engine, data.query, 24)
       postMessage({ type: 'results', query: data.query, requestId: data.requestId, lang: data.lang, results })
     } catch (error) {
       postMessage({ type: 'error', message: error?.message || 'search failed', requestId: data.requestId })

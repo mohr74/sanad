@@ -10,7 +10,7 @@ const strings = {
   ar: {
     newChat: 'محادثة جديدة',
     welcome: 'أهلًا بك في',
-    copy: 'مساحة هادئة للسؤال والتأمل، تستند إلى آيات القرآن الكريم والأحاديث المتفق عليها.',
+    copy: 'مساحة هادئة للسؤال والتأمل، تستند إلى آيات القرآن الكريم والأحاديث الصحيحة.',
     prompt1: 'السكينة وقت الضيق',
     prompt2: 'آيات وأحاديث عن الصبر',
     prompt3: 'تفسير آية الكرسي',
@@ -52,17 +52,18 @@ const strings = {
     guestHistoryNote: 'محادثاتك محفوظة على هذا الجهاز فقط. سجّل الدخول لحفظ الجديد ومزامنته بين أجهزتك.',
     noHistory: 'لا توجد محادثات بعد.',
     deleteChat: 'حذف المحادثة',
+    more: 'عرض المزيد',
     close: 'إغلاق',
     dark: 'داكن',
     light: 'فاتح',
     arLabel: 'عربي',
     enLabel: 'English',
-    disclaimer: 'Sanad AI أداة للاستذكار، وليست فتوى أو بديلًا عن سؤال عالم أو طبيب.',
+    disclaimer: 'Sanad AI أداة للاستذكار، وليست فتوى.',
   },
   en: {
     newChat: 'New chat',
     welcome: 'Welcome to',
-    copy: 'A calm space for questions and reflection, based on Quranic verses and agreed-upon hadith.',
+    copy: 'A calm space for questions and reflection, based on Quranic verses and authentic hadith.',
     prompt1: 'Peace in times of distress',
     prompt2: 'Verses and hadith about patience',
     prompt3: 'Explaining Ayat al-Kursi',
@@ -104,12 +105,13 @@ const strings = {
     guestHistoryNote: 'Your chats are saved on this device only. Sign in to save new chats and sync across devices.',
     noHistory: 'No chats yet.',
     deleteChat: 'Delete chat',
+    more: 'Show more',
     close: 'Close',
     dark: 'Dark',
     light: 'Light',
     arLabel: 'العربية',
     enLabel: 'English',
-    disclaimer: 'Sanad AI is for remembrance only, not a fatwa or a replacement for an expert or doctor.',
+    disclaimer: 'Sanad AI is a tool for remembrance, not a fatwa.',
   },
 }
 
@@ -131,20 +133,27 @@ function isRuling(text) {
 }
 
 function buildAnswer(results, query, lang) {
-  const cards = results.slice(0, 3)
+  const quranCard = results.find((item) => item.type === 'quran')
+  const hadithCard = results.find((item) => item.type === 'hadith')
+  const cards = [quranCard, hadithCard]
+    .filter(Boolean)
+    .sort((a, b) => results.indexOf(a) - results.indexOf(b))
   if (!cards.length) {
     return {
       role: 'assistant',
       cards: [],
+      extras: [],
       text: lang === 'ar'
         ? 'لم أعثر على نص مرتبط بوضوح بسؤالك ضمن المصادر المتاحة. جرّب صياغة أخرى أو كلمات مفتاحية مختلفة.'
         : 'No clearly related text was found in the available sources. Try different wording or keywords.',
     }
   }
+  const shown = new Set(cards)
+  const extras = results.filter((item) => !shown.has(item))
   const text = isRuling(query)
-    ? (lang === 'ar' ? 'هذه النصوص للتذكرة وليست فتوى. اسأل دار الإفتاء عن الحكم في حالتك.' : 'These texts are for remembrance, not a fatwa. Ask a qualified scholar about your case.')
-    : (lang === 'ar' ? 'إليك النصوص الأقرب إلى سؤالك من القرآن الكريم والأحاديث المتفق عليها.' : 'Here are the closest texts from the Quran and agreed-upon hadith.')
-  return { role: 'assistant', cards, text }
+    ? (lang === 'ar' ? 'Sanad AI أداة للاستذكار، وليست فتوى.' : 'Sanad AI is a tool for remembrance, not a fatwa.')
+    : (lang === 'ar' ? 'إليك أقرب آية وأقرب حديث إلى سؤالك.' : 'Here are the closest verse and hadith to your question.')
+  return { role: 'assistant', cards, extras, text }
 }
 
 function isMissingTableError(error) {
@@ -559,6 +568,20 @@ function App() {
     setStatus(idleStatus())
   }
 
+  const showMore = (messageIndex) => {
+    const next = messagesRef.current.map((message, index) => {
+      if (index !== messageIndex || !message.extras?.length) return message
+      const reveal = message.extras.slice(0, 2)
+      return {
+        ...message,
+        cards: [...(message.cards || []), ...reveal],
+        extras: message.extras.slice(2),
+      }
+    })
+    updateMessages(next)
+    persistConversation(next)
+  }
+
   const deleteConversation = async (conversation) => {
     const currentUser = userRef.current
     const owner = currentUser?.id || 'guest'
@@ -834,7 +857,7 @@ function App() {
                         ) : (
                           <>
                             <div className="source-label">
-                              {language === 'ar' ? `حديث متفق عليه · ${card.number}` : `Agreed upon hadith · ${card.number}`}
+                              {language === 'ar' ? `حديث صحيح · ${card.number}` : `Sahih hadith · ${card.number}`}
                             </div>
                             <blockquote>{card.text}</blockquote>
                             {card.reference && <p className="reference">{card.reference}</p>}
@@ -842,6 +865,11 @@ function App() {
                         )}
                       </div>
                     ))}
+                    {message.extras?.length > 0 && (
+                      <button className="more-button" type="button" onClick={() => showMore(index)}>
+                        {t.more} <span className="more-count">({message.extras.length})</span>
+                      </button>
+                    )}
                   </article>
                 ))}
               </section>
