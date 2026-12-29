@@ -218,7 +218,7 @@ function isRuling(text) {
   return /(حلال|حرام|حكم|واجب|سنة|مباح|يجوز|لا يجوز|هل.*صلاة|هل.*صيام|ruling|halal|haram)/iu.test(text)
 }
 
-function buildAnswer(results, query, lang) {
+function buildAnswer(results, query, lang, meta) {
   const quranCard = results.find((item) => item.type === 'quran')
   const hadithCard = results.find((item) => item.type === 'hadith')
   const cards = [quranCard, hadithCard]
@@ -234,8 +234,36 @@ function buildAnswer(results, query, lang) {
   }
   const shown = new Set(cards)
   const extras = results.filter((item) => !shown.has(item))
-  const text = composeAnswerText(query, lang, { hasResults: true, isRuling: isRuling(query) })
-  return { role: 'assistant', cards, extras, text }
+  const isRul = isRuling(query)
+  const text = composeAnswerText(query, lang, { hasResults: true, isRuling: isRul })
+  return { role: 'assistant', cards, extras, text, meta: meta || {} }
+}
+
+function buildConversationContext(messages, lang = 'ar') {
+  const recent = messages
+    .filter((m) => m.role === 'user')
+    .slice(-3)
+    .map((m) => m.text)
+    .join(' | ')
+
+  const context = {
+    prevQuery: recent || '',
+    hasPreviousSearch: recent !== '',
+    lang
+  }
+
+  // Detect if last query was a follow-up word
+  const lastQuery = recent.split('|').pop()?.trim() || ''
+  const followupArabic = ['المزيد', 'تاني', 'وضح', 'مش فاهم']
+  const followupEnglish = ['more', 'explain', 'again', 'clarify']
+  context.isFollowUp = followupArabic.some((w) => lastQuery.includes(w)) ||
+                       followupEnglish.some((w) => lastQuery.toLowerCase().includes(w))
+
+  // Detect pronouns
+  const pronounPattern = /^(ana|anti|hu|hi|na|ni)\s/i
+  context.hasPronoun = pronounPattern.test(lastQuery)
+
+  return context
 }
 
 function isMissingTableError(error) {
@@ -648,7 +676,11 @@ function App() {
     const query = input.trim()
     if (!query || !ready || busy) return
     const lang = languageRef.current
-    const withUser = [...messagesRef.current, { role: 'user', text: query }]
+    
+    // Build conversation context from recent messages for pronoun resolution and follow-up
+    const conversationContext = buildConversationContext(messagesRef.current, lang)
+    
+    const withUser = [{ role: 'user', text: query }]
     setInput('')
 
     // Greetings and gentle small talk are answered directly, without searching the corpus.
@@ -671,6 +703,7 @@ function App() {
       query,
       requestId: requestIdRef.current,
       lang,
+      context: conversationContext
     })
   }
 

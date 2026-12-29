@@ -437,9 +437,110 @@ export function stripGreeting(text) {
   return rest
 }
 
-export function composeAnswerText(query, lang, { hasResults, isRuling }) {
+export function composeAnswerText(query, lang, { hasResults, isRuling, meta }) {
   const prefix = greetingPrefix(query, lang)
-  if (!hasResults) return prefix + pick(NO_RESULTS[lang] || NO_RESULTS.ar, normalize(query))
+  if (!hasResults) {
+    // Check if this is a ruling with no search results
+    if (isRuling) {
+      return prefix + pick(RULING[lang] || RULING.ar, normalize(query))
+    }
+    // No results - check if user is in distress or mentions sensitive topics
+    const queryNorm = normalize(query)
+    const sensitivePatterns = [
+      /(أذى.*نفس| إيذاء.*نفس| self.harm| suicide| killing myself)/i,
+      /(أريد الموت| أود أن أموت| أريد أن أنهي حياتي)/i,
+    ]
+    const isSensitive = sensitivePatterns.some((p) => p.test(queryNorm))
+    
+    if (isSensitive) {
+      // Safety first - provide comforting resources without searching
+      const safetyAr = [
+        'I am concerned about your safety. Please know that you are not alone. If you are feeling overwhelmed, consider reaching out to someone who can support you.',
+        'Your wellbeing matters. There are people who want to help. If you are in crisis, please contact a mental health professional or a trusted person.',
+      ]
+      const safetyEn = [
+        'I am concerned about your safety. Please know that you are not alone. If you are feeling overwhelmed, consider reaching out to someone who can support you.',
+        'Your wellbeing matters. There are people who want to help. If you are in crisis, please contact a mental health professional or a trusted person.',
+      ]
+      return lang === 'ar' ? pick(safetyAr, normalize(query)) : pick(safetyEn, normalize(query))
+    }
+    
+    return prefix + pick(NO_RESULTS[lang] || NO_RESULTS.ar, normalize(query))
+  }
   if (isRuling) return prefix + pick(RULING[lang] || RULING.ar, normalize(query))
+  
+  // Has results - check meta for topic info and follow-up guidance
+  const topicMeta = meta?.topicMatched
+  
+  // If we have a topic match, start with a topic-specific intro
+  if (topicMeta) {
+    const topicIntrosAr = [
+      'سؤالك وصل. خد وقتك في القراءة — دي أقرب آية وأقرب حديث لسؤالك.',
+      'أهلًا Becky، ودي أقرب آية وأقرب حديث لسؤالك. اقرأ على راحتك.',
+      'على راحتك... دي أقرب آية وأقرب حديث لسؤالك.',
+      'سمعتك، ودي أقرب آية وأقرب حديث ممكن يكون فيهم سكينة لسؤالك.',
+    ]
+    const topicIntrosEn = [
+      'I hear you. Take your time reading — here are the closest verse and hadith to your question.',
+      'Here are the closest verse and hadith to your question. Read at your own pace.',
+      'Take your time — these are the closest verse and hadith to your question.',
+      'Here is what is closest to your question, with a little calm.',
+    ]
+    
+    // Pick an intro based on topic type (using pick with query seed for consistency)
+    const intro = lang === 'ar' ? pick(topicIntrosAr, normalize(query)) : pick(topicIntrosEn, normalize(query))
+    
+    // Add follow-up suggestions based on topic
+    const followUps = generateFollowUpAr(topicMeta, lang)
+    if (followUps) {
+      return prefix + intro + ' ' + followUps
+    }
+    return prefix + intro
+  }
+  
+  // No specific topic matched, use regular intros
   return prefix + pick(INTROS[lang] || INTROS.ar, normalize(query))
+}
+
+// Generate follow-up suggestions in user language based on topic
+function generateFollowUpAr(topicMeta, lang) {
+  if (!topicMeta) return null
+
+  const topicType = topicMeta.type || "general"
+
+  let followUpTemplate
+
+  if (topicType === "patience" || topicType === "general") {
+    if (lang === "ar") {
+      followUpTemplate = `وممكن تبدأ بسؤال زي: \\«آيات عن الصبر\\» أو \\"تفسير آية الكرسي\\".`
+    } else {
+      followUpTemplate = "You could also try: verses about patience or Ayat al-Kursi."
+    }
+  } else if (topicType === "marriage" || topicType === "parents") {
+    if (lang === "ar") {
+      followUpTemplate = " وسوف أوافيكم بأحكام وآيات أخرى عن هذا الموضوع."
+    } else {
+      followUpTemplate = " I will also provide more verses and hadith on this topic."
+    }
+  } else if (topicType === "ruling") {
+    if (lang === "ar") {
+      followUpTemplate = " وهذا مطوَّر بناءً على الفهم العام، ويستحب الرجوع لفقيه في تفاصيل الحكم."
+    } else {
+      followUpTemplate = " This is based on general understanding; consulting a scholar for ruling details is recommended."
+    }
+  } else if (topicType === "death" || topicType === "loss") {
+    if (lang === "ar") {
+      followUpTemplate = " وعلى طول، الصبر رحمة، وأنا موجود لو عايز تسأل عن غير ذلك."
+    } else {
+      followUpTemplate = " In general, patience is a mercy, and I am here if you want to ask about something else."
+    }
+  } else {
+    if (lang === "ar") {
+      followUpTemplate = " وهل عايز تسأل عن موضوع تاني?"
+    } else {
+      followUpTemplate = " Would you like to ask about another topic?"
+    }
+  }
+
+  return followUpTemplate
 }
