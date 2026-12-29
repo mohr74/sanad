@@ -3,6 +3,9 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+    <meta http-equiv="Pragma" content="no-cache" />
+    <meta http-equiv="Expires" content="0" />
     <title>Sanad AI — سند</title>
   </head>
   <body>
@@ -12,7 +15,10 @@
         ? './app.html'
         : './dist/app.html'
       const next = new URL(target, window.location.href)
-      next.search = window.location.search
+      const params = new URLSearchParams(window.location.search)
+      // A unique query string per visit bypasses the HTML cache after every deploy.
+      params.set('v', Date.now().toString(36))
+      next.search = params.toString()
       next.hash = window.location.hash
       window.location.replace(next)
     </script>
