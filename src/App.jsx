@@ -516,6 +516,15 @@ function App() {
     return () => window.removeEventListener('keydown', onKeyDown)
   }, [authOpen])
 
+  useEffect(() => {
+    if (!historyOpen) return undefined
+    const onKeyDown = (event) => {
+      if (event.key === 'Escape') setHistoryOpen(false)
+    }
+    window.addEventListener('keydown', onKeyDown)
+    return () => window.removeEventListener('keydown', onKeyDown)
+  }, [historyOpen])
+
   const openAuth = (mode = 'login') => {
     setAuthMode(mode)
     setAuthError('')
@@ -717,7 +726,7 @@ function App() {
         <button className="history-overlay" type="button" aria-label={t.close} onClick={() => setHistoryOpen(false)} />
       )}
 
-      <aside className={`history-panel ${historyOpen ? 'open' : ''}`} aria-label={t.history}>
+      <aside id="history-panel" className={`history-panel ${historyOpen ? 'open' : ''}`} aria-label={t.history}>
         <div className="history-head">
           <span className="history-title">{t.history}</span>
           <button className="history-close" type="button" onClick={() => setHistoryOpen(false)} aria-label={t.close}>×</button>
@@ -800,6 +809,8 @@ function App() {
               onClick={() => setHistoryOpen((open) => !open)}
               title={t.history}
               aria-label={t.history}
+              aria-controls="history-panel"
+              aria-expanded={historyOpen}
             >
               ☰
             </button>
